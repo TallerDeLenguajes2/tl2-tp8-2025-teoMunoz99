@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Models;
+using ViewModels;
 
 public class ProductoController : Controller
 {
@@ -28,12 +29,39 @@ public class ProductoController : Controller
     public IActionResult EditarProducto(int id)
     {
         var producto = _productoRepository.ObtenerProductoPorID(id);
-        return View(producto);
+
+        if (producto == null) return NotFound();
+
+        var productoVM = new ProductoViewModel
+        {
+            IdProducto = producto.IDProducto,
+            Descripcion = producto.Descripcion,
+            Precio = producto.Precio
+        };
+
+        return View(productoVM);
     }
     [HttpPost]
-    public IActionResult EditarProducto(Producto producto)
+    public IActionResult EditarProducto(int id, ProductoViewModel productoVM)
     {
-        _productoRepository.ModificarProducto(producto.IDProducto, producto.Descripcion, producto.Precio);
+        if (id != productoVM.IdProducto)
+        {
+            return NotFound();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(productoVM);
+        }
+
+        var productoEditado = new Producto
+        {
+            IDProducto = productoVM.IdProducto,
+            Descripcion = productoVM.Descripcion,
+            Precio = productoVM.Precio
+        };
+
+        _productoRepository.ModificarProducto(productoEditado.IDProducto, productoEditado.Descripcion, productoEditado.Precio);
         return RedirectToAction(nameof(Index));
     }
 
@@ -54,13 +82,24 @@ public class ProductoController : Controller
     [HttpGet]
     public IActionResult CrearProducto()
     {
-        return View();
+        return View(new ProductoViewModel());
     }
 
     [HttpPost]
-    public IActionResult CrearProducto(Producto producto)
+    public IActionResult CrearProducto(ProductoViewModel productoVM)
     {
-        _productoRepository.CrearProducto(producto);
+        if (!ModelState.IsValid)
+        {
+            return View(productoVM);
+        }
+
+        var nuevoProducto = new Producto
+        {
+            Descripcion = productoVM.Descripcion,
+            Precio = productoVM.Precio
+        };
+
+        _productoRepository.CrearProducto(nuevoProducto);
         return RedirectToAction(nameof(Index));
     }
 }
