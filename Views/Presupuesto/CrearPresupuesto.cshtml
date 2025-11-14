@@ -1,4 +1,4 @@
-@model Models.Presupuesto
+@model ViewModels.PresupuestoViewModel
 
 @{
     ViewData["Title"] = "Crear Presupuesto";
@@ -14,13 +14,13 @@
                 <input asp-for="NombreDestinatario" class="form-control" />
                 <span asp-validation-for="NombreDestinatario" class="text-danger"></span>
             </div>
-            
+
             <div class="form-group">
                 <label asp-for="FechaCreacion" class="control-label">Fecha de Creación:</label>
                 <input asp-for="FechaCreacion" class="form-control" type="date" />
                 <span asp-validation-for="FechaCreacion" class="text-danger"></span>
             </div>
-            
+
             <div class="form-group mt-3">
                 <input type="submit" value="Crear Presupuesto" class="btn btn-success" />
                 <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
@@ -28,3 +28,6 @@
         </form>
     </div>
 </div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

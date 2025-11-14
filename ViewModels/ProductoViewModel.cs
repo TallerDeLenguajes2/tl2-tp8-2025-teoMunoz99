@@ -7,6 +7,7 @@ namespace ViewModels
         public int IdProducto { get; set; }
 
         [Display(Name = "Descripción del Producto")]
+        [Required(ErrorMessage = "La descripcion es obligatoria")]
         [StringLength(250, ErrorMessage = "La descripción no puede superar los 250 caracteres")]
         public string Descripcion { get; set; }
 

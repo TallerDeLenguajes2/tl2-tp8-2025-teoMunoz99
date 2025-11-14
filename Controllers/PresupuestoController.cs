@@ -1,26 +1,47 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ActionConstraints;
 using Models;
+using ViewModels;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 public class PresupuestoController : Controller
 {
     private PresupuestoRepository _presupuestoRepository;
+    private ProductoRepository _productoRepository;
 
     public PresupuestoController()
     {
         _presupuestoRepository = new PresupuestoRepository();
+        _productoRepository = new ProductoRepository();
     }
 
     [HttpGet]
     public IActionResult CrearPresupuesto()
     {
-        return View();
+        return View(new PresupuestoViewModel());
     }
 
     [HttpPost]
-    public IActionResult CrearPresupuesto(Presupuesto _presupuesto)
+    public IActionResult CrearPresupuesto(PresupuestoViewModel presupuestoVM)
     {
-        _presupuestoRepository.CrearPresupuesto(_presupuesto);
+        if (presupuestoVM.FechaCreacion > DateTime.Today)
+        {
+            ModelState.AddModelError("FechaCreacion", "La fecha no puede ser futura");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(presupuestoVM);
+        }
+
+        var nuevoPresupuesto = new Presupuesto
+        {
+            NombreDestinatario = presupuestoVM.NombreDestinatario,
+            FechaCreacion = presupuestoVM.FechaCreacion,
+            Detalle = new List<PresupuestoDetalle>()
+        };
+
+        _presupuestoRepository.CrearPresupuesto(nuevoPresupuesto);
         return RedirectToAction(nameof(Index));
     }
 
@@ -42,13 +63,45 @@ public class PresupuestoController : Controller
     public IActionResult EditarPresupuesto(int id)
     {
         var presupuesto = _presupuestoRepository.ObtenerPresupuestoPorID(id);
-        return View(presupuesto);
+
+        if (presupuesto == null) return NotFound();
+
+        var presupuestoVM = new PresupuestoViewModel
+        {
+            IdPresupuesto = presupuesto.IDPresupuesto,
+            NombreDestinatario = presupuesto.NombreDestinatario,
+            FechaCreacion = presupuesto.FechaCreacion
+        };
+
+        return View(presupuestoVM);
     }
 
     [HttpPost]
-    public IActionResult EditarPresupuesto(Presupuesto presupuesto)
+    public IActionResult EditarPresupuesto(int id, PresupuestoViewModel presupuestoVM)
     {
-        _presupuestoRepository.ModificarPresupuesto(presupuesto);
+        if (id != presupuestoVM.IdPresupuesto)
+        {
+            return NotFound();
+        }
+
+        if (presupuestoVM.FechaCreacion > DateTime.Today)
+        {
+            ModelState.AddModelError("FechaCreacion", "La fecha no puede ser futura");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(presupuestoVM);
+        }
+
+        var presupuestoEditado = new Presupuesto
+        {
+            IDPresupuesto = presupuestoVM.IdPresupuesto,
+            NombreDestinatario = presupuestoVM.NombreDestinatario,
+            FechaCreacion = presupuestoVM.FechaCreacion
+        };
+
+        _presupuestoRepository.ModificarPresupuesto(presupuestoEditado);
         return RedirectToAction(nameof(Index));
     }
 
@@ -64,4 +117,43 @@ public class PresupuestoController : Controller
         _presupuestoRepository.EliminarPresupuestoPorID(id);
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpGet]
+    public IActionResult AgregarProducto(int id)
+    {
+        var productos = _productoRepository.ListarProductos();
+
+        var model = new AgregarProductoViewModel
+        {
+            IdPresupuesto = id,
+            ListaProductos = new SelectList(productos, "IDProducto", "Descripcion")
+        };
+
+        return View(model);
+    }
+
+    //SIN VALIDACIONES
+    [HttpPost]
+    public IActionResult AgregarProducto(AgregarProductoViewModel model)
+    {
+        _presupuestoRepository.AgregarProductoAPresupuesto(model.IdPresupuesto, model.IdProducto, model.Cantidad);
+        return RedirectToAction("DetallesPresupuesto", new { id = model.IdPresupuesto });
+    }
+
+    // CON VALIDACIONES
+    /*
+    [HttpPost]
+    public IActionResult AgregarProducto(AgregarProductoViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            var productos = _productoRepository.ListarProductos();
+            model.ListaProductos = new SelectList(productos, "IDProducto", "Descripcion");
+            return View(model);
+        }
+
+        _presupuestoRepository.AgregarProductoAPresupuesto(model.IdPresupuesto, model.IdProducto, model.Cantidad);
+        return RedirectToAction("DetallesPresupuesto", new { id = model.IdPresupuesto });
+    }
+    */
 }

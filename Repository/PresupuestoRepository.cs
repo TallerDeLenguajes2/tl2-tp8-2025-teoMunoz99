@@ -56,7 +56,7 @@ public class PresupuestoRepository : IPresupuestoRepository
 
     public Presupuesto ObtenerPresupuestoPorID(int id)
     {
-        Presupuesto presupuesto = new Presupuesto();
+        Presupuesto presupuesto = null;
         string query = "SELECT * FROM Presupuestos WHERE idPresupuesto = @id";
 
         using (var connection = new SqliteConnection(cadenaDeConexion))
@@ -77,12 +77,12 @@ public class PresupuestoRepository : IPresupuestoRepository
                         FechaCreacion = Convert.ToDateTime(reader["FechaCreacion"]),
                         Detalle = new List<PresupuestoDetalle>()
                     };
+
+                    // 👇 AGREGAR ESTO para cargar los productos del presupuesto
+                    presupuesto.Detalle = ObtenerDetallesPresupuesto(presupuesto.IDPresupuesto);
                 }
             }
             connection.Close();
-
-            //Agrego el detalle al presupuesto
-            presupuesto.Detalle = ObtenerDetallesPorID(id);
         }
         return presupuesto;
     }
@@ -122,10 +122,10 @@ public class PresupuestoRepository : IPresupuestoRepository
         List<PresupuestoDetalle> listaDetalles = new List<PresupuestoDetalle>();
 
         string query = @"
-        SELECT pd.idProducto, pd.Cantidad, p.Descripcion, p.Precio 
-        FROM PresupuestosDetalle pd 
-        INNER JOIN Productos p ON pd.idProducto = p.idProducto 
-        WHERE pd.idPresupuesto = @id";
+    SELECT pd.idProducto, pd.Cantidad, p.Descripcion, p.Precio 
+    FROM PresupuestosDetalle    pd 
+    INNER JOIN Productos p ON pd.idProducto = p.idProducto 
+    WHERE pd.idPresupuesto = @id";
 
         using (var connection = new SqliteConnection(cadenaDeConexion))
         {
@@ -190,5 +190,61 @@ public class PresupuestoRepository : IPresupuestoRepository
             connection.Close();
 
         }
+    }
+
+    public void AgregarProductoAPresupuesto(int idPresupuesto, int idProducto, int cantidad)
+    {
+        using (var connection = new SqliteConnection(cadenaDeConexion))
+        {
+            connection.Open();
+
+            string query = "INSERT INTO PresupuestosDetalle (idPresupuesto, idProducto, Cantidad) VALUES (@idPresupuesto, @idProducto, @cantidad)";
+
+            var command = new SqliteCommand(query, connection);
+            command.Parameters.AddWithValue("@idPresupuesto", idPresupuesto);
+            command.Parameters.AddWithValue("@idProducto", idProducto);
+            command.Parameters.AddWithValue("@cantidad", cantidad);
+
+            command.ExecuteNonQuery();
+            connection.Close();
+        }
+    }
+
+    private List<PresupuestoDetalle> ObtenerDetallesPresupuesto(int idPresupuesto)
+    {
+        var detalles = new List<PresupuestoDetalle>();
+
+        string query = @"
+    SELECT pd.idProducto, pd.Cantidad, p.Descripcion, p.Precio 
+    FROM PresupuestosDetalle    pd 
+    INNER JOIN Productos p ON pd.idProducto = p.idProducto 
+    WHERE pd.idPresupuesto = @id";
+
+        using (var connection = new SqliteConnection(cadenaDeConexion))
+        {
+            connection.Open();
+            var command = new SqliteCommand(query, connection);
+            command.Parameters.AddWithValue("@id", idPresupuesto);
+
+            using (var reader = command.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    var detalle = new PresupuestoDetalle
+                    {
+                        Producto = new Producto
+                        {
+                            IDProducto = Convert.ToInt32(reader["idProducto"]),
+                            Descripcion = Convert.ToString(reader["Descripcion"]),
+                            Precio = Convert.ToInt32(reader["Precio"])
+                        },
+                        Cantidad = Convert.ToInt32(reader["Cantidad"])
+                    };
+                    detalles.Add(detalle);
+                }
+            }
+            connection.Close();
+        }
+        return detalles;
     }
 }

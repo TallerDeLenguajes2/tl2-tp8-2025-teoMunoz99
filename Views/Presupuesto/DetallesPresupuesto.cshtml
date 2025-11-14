@@ -22,7 +22,14 @@
             <dd class="col-sm-9">@Model.FechaCreacion.ToString("dd/MM/yyyy")</dd>
         </dl>
 
-        @if (Model.Detalle != null && Model.Detalle.Count > 0)
+        <!--BOTON PARA AGREGAR PRODUCTOS -->
+        <div class="mb-3">
+            <a asp-action="AgregarProducto" asp-route-id="@Model.IDPresupuesto" class="btn btn-success">
+                + Agregar Producto
+            </a>
+        </div>
+
+        @if (Model.Detalle != null && Model.Detalle.Any())
         {
             <h5>Productos en el Presupuesto:</h5>
             <table class="table table-sm">
@@ -49,9 +56,7 @@
         }
         else
         {
-            <div class="alert alert-info">
-                No hay productos en este presupuesto.
-            </div>
+            <div class="alert alert-warning">No hay productos en este presupuesto.</div>
         }
     </div>
 </div>
