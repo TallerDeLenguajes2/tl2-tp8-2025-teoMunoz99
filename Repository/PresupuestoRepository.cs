@@ -78,7 +78,7 @@ public class PresupuestoRepository : IPresupuestoRepository
                         Detalle = new List<PresupuestoDetalle>()
                     };
 
-                    // 👇 AGREGAR ESTO para cargar los productos del presupuesto
+                    //para cargo los productos del presupuesto
                     presupuesto.Detalle = ObtenerDetallesPresupuesto(presupuesto.IDPresupuesto);
                 }
             }
