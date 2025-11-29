@@ -6,9 +6,24 @@ builder.Services.AddControllersWithViews();
 //añado los repos existentes
 builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
 builder.Services.AddScoped<IPresupuestoRepository, PresupuestoRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 // 2. añado esto para poder trabajar con Session/Cookies
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddSession(options =>
+{
+    // Tiempo de expiración de la sesión (ej: 30 minutos)
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+
+    // Solo accesible desde HTTP, no JavaScript (Seguridad) 
+    options.Cookie.HttpOnly = true;
+
+    // Necesaria para el funcionamiento básico, ignorando el consentimiento 
+    options.Cookie.IsEssential = true;
+});
+
+//registro del servicio de autenticación...
+//builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 
 var app = builder.Build();
 
