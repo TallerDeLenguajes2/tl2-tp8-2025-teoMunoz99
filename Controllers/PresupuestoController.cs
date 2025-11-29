@@ -6,13 +6,13 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 public class PresupuestoController : Controller
 {
-    private PresupuestoRepository _presupuestoRepository;
-    private ProductoRepository _productoRepository;
+    private readonly IPresupuestoRepository _presupuestoRepository;
+    private readonly IProductoRepository _productoRepository;
 
-    public PresupuestoController()
+    public PresupuestoController(IPresupuestoRepository _presu, IProductoRepository _produ)
     {
-        _presupuestoRepository = new PresupuestoRepository();
-        _productoRepository = new ProductoRepository();
+        _presupuestoRepository = _presu;
+        _productoRepository = _produ;
     }
 
     [HttpGet]

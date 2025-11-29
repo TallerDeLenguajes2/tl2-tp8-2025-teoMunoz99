@@ -4,11 +4,11 @@ using ViewModels;
 
 public class ProductoController : Controller
 {
-    ProductoRepository _productoRepository;
+    IProductoRepository _productoRepository;
 
-    public ProductoController()
+    public ProductoController(IProductoRepository _produ)
     {
-        _productoRepository = new ProductoRepository();
+        _productoRepository = _produ;
     }
 
     [HttpGet]
