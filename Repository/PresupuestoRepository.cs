@@ -175,7 +175,7 @@ public class PresupuestoRepository : IPresupuestoRepository
         }
     }
 
-    public void EliminarPresupuestoPorID(int id)
+    /*public void EliminarPresupuestoPorID(int id)
     {
         string queryEliminarPresupuesto = "DELETE FROM Presupuestos WHERE idPresupuesto = @id";
 
@@ -189,6 +189,30 @@ public class PresupuestoRepository : IPresupuestoRepository
 
             connection.Close();
 
+        }
+    }*/
+    public void EliminarPresupuestoPorID(int id)
+    {
+        // Sentencias SQL necesarias:
+        const string sqlDetalle = "DELETE FROM PresupuestosDetalle WHERE IDPresupuesto = @id";
+        const string sqlPresupuesto = "DELETE FROM Presupuestos WHERE IDPresupuesto = @id";
+
+        // Asumo que tienes tu cadena de conexión
+        using var connection = new SqliteConnection(cadenaDeConexion);
+        connection.Open();
+
+        // 1. Eliminar los detalles (para satisfacer la restricción FOREIGN KEY)
+        using (var commandDetalle = new SqliteCommand(sqlDetalle, connection))
+        {
+            commandDetalle.Parameters.AddWithValue("@id", id);
+            commandDetalle.ExecuteNonQuery();
+        }
+
+        // 2. Eliminar el presupuesto principal
+        using (var commandPresupuesto = new SqliteCommand(sqlPresupuesto, connection))
+        {
+            commandPresupuesto.Parameters.AddWithValue("@id", id);
+            commandPresupuesto.ExecuteNonQuery();
         }
     }
 

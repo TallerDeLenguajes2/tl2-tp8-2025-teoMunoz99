@@ -1,0 +1,30 @@
+@{
+    ViewData["Title"] = "Acceso Denegado";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            
+            <h1 class="text-danger mb-4">Acceso Denegado (Error 403)</h1>
+            <hr />
+
+            <p class="lead">
+                Lo sentimos. Su rol de **Cliente** no tiene permisos para acceder a la gestión de Productos.
+            </p>
+            <p>
+                Esta sección está **reservada exclusivamente para usuarios con el rol de Administrador**.
+            </p>
+
+            <div class="mt-5">
+                <a asp-action="Index" asp-controller="Presupuesto" class="btn btn-primary me-3">
+                    Volver al Listado de Presupuestos
+                </a>
+                
+                <a asp-controller="Login" asp-action="Logout" class="btn btn-secondary">
+                    Cerrar Sesión
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
