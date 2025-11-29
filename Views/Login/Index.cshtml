@@ -1,0 +1,44 @@
+@model ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-lg p-4">
+                <h3 class="card-title text-center mb-4">Login</h3>
+                <hr class="mb-4" />
+
+                @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                {
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Error:</strong> @Model.ErrorMessage
+                    </div>
+                }
+
+                <form asp-controller="Login" asp-action="Login" method="post">
+
+                    <div class="mb-3">
+                        <label asp-for="Username" class="form-label">Usuario:</label>
+                        <input asp-for="Username" class="form-control" type="text" placeholder="Ingrese su usuario"
+                            required />
+                        <span asp-validation-for="Username" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Password" class="form-label">Contraseña:</label>
+                        <input asp-for="Password" class="form-control" type="password"
+                            placeholder="Ingrese su contraseña" required />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">Iniciar Sesión</button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

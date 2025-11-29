@@ -7,6 +7,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
 builder.Services.AddScoped<IPresupuestoRepository, PresupuestoRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 
 // 2. añado esto para poder trabajar con Session/Cookies
 builder.Services.AddHttpContextAccessor();
@@ -22,9 +23,6 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
-//registro del servicio de autenticación...
-//builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
-
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -37,7 +35,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
-
+app.UseSession();// añado esto para el uso de sesiones 
 app.UseAuthorization();
 
 app.MapStaticAssets();
